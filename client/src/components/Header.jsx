@@ -55,7 +55,7 @@ const Header = () => {
           className="inline-flex items-center justify-center gap-4 px-6 py-1.5 mb-4 border border-primary/40
            bg-primary/10 rounded-full text-sm"
         >
-          <p>New: AI Features Live</p>
+          <p>Demo Login → <strong>admin@example.com</strong> / <strong>12345</strong></p>
           <img src={assets.star_icon} alt="star icon" className="w-2.5" />
         </motion.div>
 
