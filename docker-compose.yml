@@ -1,0 +1,65 @@
+services:
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: client
+    ports:
+      - "5173:80"
+    environment:
+      - HOST=0.0.0.0
+      - VITE_API_URL=http://server:3000
+    depends_on:
+      - server
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5173"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: server
+    ports:
+      - "3000:3000"
+    environment:
+      - JWT_SECRET=secret@2026
+      - ADMIN_EMAIL=admin@example.com
+      - ADMIN_PASSWORD=12345
+      - MONGODB_URI=mongodb+srv://memeGirl2901:memeGirl2901@cluster0.jjhv7ad.mongodb.net
+      - IMAGEKIT_PUBLIC_KEY=public_mmCk1etyveSFm5yNmvs7hfUFHKw=
+      - IMAGEKIT_PRIVATE_KEY=private_btkwEv7HyP49h8lV7ScjY2oeokE=
+      - IMAGEKIT_URL_ENDPOINT=https://ik.imagekit.io/memeGirl
+      - GEMINI_API_KEY=AIzaSyBnMmbqFq4fZesQ7JpLRhv0kqjmOGxD5OQ
+    depends_on:
+      - db
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+  db:
+    image: mongo:latest
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - app-network
+
+volumes:
+  mongo-data:
+
+networks:
+  app-network:
+    driver: bridge
